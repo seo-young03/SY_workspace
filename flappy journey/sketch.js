@@ -167,6 +167,10 @@ let spawnedObstacles = 0;
 
 const MAX_OBSTACLES = 10;
 
+// 장애물 통과 축하 파티클 및 효과음
+let celebrationParticles = [];
+let gameAudioContext = null;
+
 // -----------------------------
 // 충돌 상태
 // -----------------------------
@@ -437,6 +441,9 @@ function isInsideRect(x, y, bounds) {
 // ================================================
 
 function startGame() {
+  initializeGameAudio();
+  celebrationParticles = [];
+
   gameState = "PLAYING";
 
   duckX = 125;
@@ -513,6 +520,7 @@ function draw() {
   // 꽃 획득 화면
   if (gameState === "REWARD") {
     drawRewardScreen();
+    renderCelebrationParticles();
     drawWebcamPreview();
 
     return;
@@ -568,6 +576,8 @@ function draw() {
   drawObstacles();
 
   drawDuck();
+
+  renderCelebrationParticles();
 
   drawProgress();
 
@@ -962,45 +972,56 @@ function drawPixelVase() {
 // ================================================
 
 function drawVaseBouquet() {
-  const bouquetOffsets = [
-    { x: -34, y: -31, w: 48, h: 72 },
-    { x: -17, y: -49, w: 48, h: 76 },
-    { x: 0, y: -57, w: 52, h: 80 },
-    { x: 18, y: -47, w: 48, h: 76 },
-    { x: 35, y: -29, w: 48, h: 72 },
+  // 화병 입구 중앙
+  const vaseMouthX = 555;
+  const vaseMouthY = 244;
 
-    { x: -27, y: -65, w: 46, h: 70 },
-    { x: -9, y: -76, w: 48, h: 74 },
-    { x: 12, y: -72, w: 48, h: 74 },
-    { x: 29, y: -61, w: 46, h: 70 },
+  // 줄기는 입구에 모이고 꽃머리는 좌우로 퍼지는 배치
+  const bouquetOffsets = [
+    { baseX: -5, h: 154, w: 62, angle: -0.22 },
+    { baseX: 4, h: 164, w: 62, angle: 0.18 },
+    { baseX: -2, h: 174, w: 64, angle: -0.1 },
+    { baseX: 7, h: 160, w: 62, angle: 0.28 },
+    { baseX: -8, h: 158, w: 60, angle: -0.3 },
+    { baseX: 2, h: 180, w: 64, angle: 0.04 },
+    { baseX: -4, h: 148, w: 58, angle: -0.16 },
+    { baseX: 6, h: 168, w: 62, angle: 0.13 },
+    { baseX: 0, h: 172, w: 64, angle: -0.02 },
   ];
 
   for (let i = 0; i < vaseFlowers.length; i++) {
     const item = vaseFlowers[i];
-
     const img = flowerImages[item.flowerIndex];
 
-    if (!img || img.width <= 0) continue;
+    if (!img || img.width <= 0 || img.height <= 0) continue;
 
     const offset = bouquetOffsets[i % bouquetOffsets.length];
 
-    // 꽃이 화병 입구를 중심으로 모이도록 배치
-    const centerX = 555 + offset.x;
-    const centerY = 250 + offset.y;
+    const scale = Math.min(offset.w / img.width, offset.h / img.height);
 
-    drawImageFit(img, centerX, centerY, offset.w, offset.h);
+    const drawW = img.width * scale;
+    const drawH = img.height * scale;
+
+    push();
+
+    translate(vaseMouthX + offset.baseX, vaseMouthY);
+
+    rotate(offset.angle);
+
+    imageMode(CENTER);
+
+    // 이미지의 아래쪽 중앙이 화병 입구에 닿도록 배치
+    image(img, 0, -drawH / 2, drawW, drawH);
+
+    pop();
   }
 
-  // 빈 화병 안내 문구
   if (vaseFlowers.length === 0) {
     push();
 
     fill("#866747");
-
     noStroke();
-
     textAlign(CENTER, CENTER);
-
     textSize(12);
 
     text("꽃을 끌어 화병에 놓아보세요", 555, 205);
@@ -1429,6 +1450,9 @@ function updateObstacles(moving, speed) {
 
       passedObstacles = Math.min(passedObstacles, MAX_OBSTACLES);
 
+      createCelebrationBurst();
+      playObstaclePassSound();
+
       console.log("장애물 통과:", passedObstacles, "/", MAX_OBSTACLES);
     }
   }
@@ -1469,6 +1493,149 @@ function updateObstacles(moving, speed) {
       }
     }
   }
+}
+
+// ================================================
+// 장애물 통과 축하 효과
+// ================================================
+
+function initializeGameAudio() {
+  if (gameAudioContext) {
+    if (gameAudioContext.state === "suspended") {
+      gameAudioContext.resume().catch(() => {});
+    }
+    return;
+  }
+
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) {
+      gameAudioContext = new AudioContextClass();
+      if (gameAudioContext.state === "suspended") {
+        gameAudioContext.resume().catch(() => {});
+      }
+    }
+  } catch (error) {
+    console.warn("효과음을 시작하지 못했습니다:", error);
+  }
+}
+
+function playObstaclePassSound() {
+  if (!gameAudioContext) return;
+
+  try {
+    if (gameAudioContext.state === "suspended") {
+      gameAudioContext.resume().catch(() => {});
+    }
+
+    const now = gameAudioContext.currentTime;
+
+    // 부드러운 종소리 느낌의 상승 멜로디
+    const notes = [
+      {
+        frequency: 784,
+        start: 0.0,
+        duration: 0.3,
+        volume: 0.02,
+      },
+      {
+        frequency: 988,
+        start: 0.12,
+        duration: 0.34,
+        volume: 0.019,
+      },
+      {
+        frequency: 1175,
+        start: 0.25,
+        duration: 0.48,
+        volume: 0.017,
+      },
+    ];
+
+    notes.forEach((note) => {
+      const oscillator = gameAudioContext.createOscillator();
+      const gain = gameAudioContext.createGain();
+
+      const start = now + note.start;
+      const end = start + note.duration;
+
+      oscillator.type = "sine";
+
+      oscillator.frequency.setValueAtTime(note.frequency, start);
+
+      oscillator.frequency.exponentialRampToValueAtTime(note.frequency * 0.985, end);
+
+      gain.gain.setValueAtTime(0.0001, start);
+
+      gain.gain.linearRampToValueAtTime(note.volume, start + 0.045);
+
+      gain.gain.setTargetAtTime(0.0001, start + note.duration * 0.55, 0.1);
+
+      oscillator.connect(gain);
+      gain.connect(gameAudioContext.destination);
+
+      oscillator.start(start);
+      oscillator.stop(end + 0.08);
+    });
+  } catch (error) {
+    console.warn("장애물 통과 효과음 재생 실패:", error);
+  }
+}
+
+function createCelebrationBurst() {
+  const colors = ["#fff06a", "#ffffff", "#ff9d72", "#8cf0d2", "#9ed7ff"];
+  const originX = duckX + DUCK_W * 0.62;
+  const originY = GROUND_Y - DUCK_H * 0.72;
+
+  for (let i = 0; i < 28; i++) {
+    const angle = random(-Math.PI, Math.PI);
+    const speed = random(55, 175);
+    const life = random(0.85, 1.45);
+
+    celebrationParticles.push({
+      x: originX + random(-12, 12),
+      y: originY + random(-12, 12),
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - random(15, 55),
+      gravity: random(90, 155),
+      size: random([4, 5, 6, 8]),
+      color: random(colors),
+      life: life,
+      maxLife: life,
+    });
+  }
+}
+
+function renderCelebrationParticles() {
+  const dt = Math.min(deltaTime / 1000, 0.04);
+
+  push();
+  noStroke();
+
+  for (let i = celebrationParticles.length - 1; i >= 0; i--) {
+    const particle = celebrationParticles[i];
+
+    particle.life -= dt;
+    particle.x += particle.vx * dt;
+    particle.y += particle.vy * dt;
+    particle.vy += particle.gravity * dt;
+
+    if (particle.life <= 0) {
+      celebrationParticles.splice(i, 1);
+      continue;
+    }
+
+    const alpha = map(particle.life, 0, particle.maxLife, 0, 255);
+    const flicker = Math.floor(particle.life * 18) % 2 === 0 ? 1 : 0.78;
+    const size = particle.size * flicker;
+
+    const c = color(particle.color);
+    c.setAlpha(alpha);
+    fill(c);
+    rect(Math.round(particle.x), Math.round(particle.y), Math.round(size), Math.round(size));
+  }
+
+  pop();
 }
 
 // ================================================
