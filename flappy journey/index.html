@@ -4,119 +4,26 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <meta name="description" content="Flappy Journey - A gesture-based interactive game" />
-
-    <title>FLAPPY JOURNEY — Documentation</title>
+    <title>Flappy Journey</title>
 
     <link rel="stylesheet" href="style.css" />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"></script>
+    <script src="https://unpkg.com/ml5@1.4.0/dist/ml5.min.js"></script>
   </head>
 
   <body>
-    <!-- ==============================
-       HEADER / NAVIGATION
-  =============================== -->
+    <main id="app">
+      <section id="game-panel">
+        <div id="game-screen"></div>
+      </section>
 
-    <header class="header">
-      <a href="#main" class="logo"> FLAPPY JOURNEY<span>®</span> </a>
-
-      <nav class="navigation">
-        <a href="#main" class="nav-link active">MAIN</a>
-        <a href="#concept" class="nav-link">CONCEPT</a>
-        <a href="#game" class="nav-link">HOW TO PLAY</a>
-        <a href="#feedback" class="nav-link">FEEDBACK</a>
-        <a href="#film" class="nav-link">FILM</a>
-      </nav>
-
-      <a href="../flappy-journey/" class="play-button" target="_blank"> PLAY GAME <span>↗</span> </a>
-    </header>
-
-    <!-- ==============================
-       MAIN / HERO
-  =============================== -->
-
-    <main>
-      <section class="hero" id="main">
-        <!-- TOP INFORMATION -->
-
-        <div class="hero-top">
-          <span>INTERACTIVE GAME / DOCUMENTATION</span>
-
-          <span>2026 — PERSONAL PROJECT</span>
-        </div>
-
-        <!-- MAIN TITLE -->
-
-        <div class="hero-title">
-          <div class="title-label">
-            <span class="label-dot"></span>
-            A GESTURE-BASED INTERACTIVE GAME
-          </div>
-
-          <h1>
-            FLAPPY
-            <span>JOURNEY.</span>
-          </h1>
-        </div>
-
-        <!-- GAME SCREENSHOT -->
-
-        <div class="hero-visual">
-          <img src="assets/hero-game.png" alt="Flappy Journey gameplay screenshot" />
-
-          <div class="visual-overlay">
-            <span>01 — GAMEPLAY</span>
-
-            <span>EXPLORE THE JOURNEY ↓</span>
-          </div>
-        </div>
-
-        <!-- INTRODUCTION -->
-
-        <div class="hero-bottom">
-          <div class="hero-description">
-            <span class="description-label"> ABOUT THE PROJECT </span>
-
-            <p>Move your hands, start a journey. A little movement leads to a little adventure.</p>
-          </div>
-
-          <div class="hero-information">
-            <div class="info-item">
-              <span>INTERACTION</span>
-              <strong>Hand Gesture</strong>
-            </div>
-
-            <div class="info-item">
-              <span>TECHNOLOGY</span>
-              <strong>p5.js / ml5.js</strong>
-            </div>
-
-            <div class="info-item">
-              <span>EXPERIENCE</span>
-              <strong>Play & Collect</strong>
-            </div>
-          </div>
-        </div>
-
-        <!-- SCROLL GUIDE -->
-
-        <a href="#concept" class="scroll-guide">
-          <span>SCROLL TO EXPLORE</span>
-
-          <span class="scroll-arrow">↓</span>
-        </a>
+      <section id="webcam-panel">
+        <div id="webcam-title">WEBCAM</div>
+        <div id="webcam-screen"></div>
       </section>
     </main>
 
-    <!-- ==============================
-       FOOTER
-  =============================== -->
-
-    <footer class="footer">
-      <span>FLAPPY JOURNEY®</span>
-
-      <span>MOVE YOUR HANDS, ENJOY YOUR JOURNEY.</span>
-
-      <a href="#main">BACK TO TOP ↑</a>
-    </footer>
+    <script src="sketch.js"></script>
   </body>
 </html>
